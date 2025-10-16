@@ -2,6 +2,7 @@ from django.db import models
 from .auth_users import *
 from .model_teacher import *
 from .model_student import *
+from .model_group import *
 
 # Kurslar uchun model
 
@@ -41,4 +42,4 @@ class Teacher(BaseModel):
 
 
     def __str__(self):
-        return self.user.phone
+        return self.phone

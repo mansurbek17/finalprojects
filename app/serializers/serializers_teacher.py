@@ -15,7 +15,7 @@ class AddUserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model=User
-        fields=['phone', 'password', 'email', 'is_active','is_teacher','is_student','is_admin', 'is_staff']
+        fields=['phone_number', 'password', 'email', 'is_active','is_teacher','is_student','is_admin', 'is_staff']
 
 class TeacherPostSerializer(serializers.Serializer):
     user=AddUserSerializer()

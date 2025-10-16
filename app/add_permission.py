@@ -1,50 +1,28 @@
+# app_name/permissions.py
 from rest_framework.permissions import BasePermission
-from .models import *
-
-# ============================
-# 🔹 Admin Permission
-# ============================
-class IsAdminPermission(BasePermission):
-    message = "Siz admin emassiz :)"
-
-    def has_permission(self, request, view):
-        return getattr(request.user, "is_admin", False)
-
-
-# ============================
-# 🔹 Teacher Permission
-# ============================
-# app/add_permission.py
-
 
 class TeacherPermission(BasePermission):
-    message = "Siz teacher emassiz"
-
+    """
+    Faqat is_teacher=True bo‘lgan foydalanuvchilarga ruxsat beradi
+    """
     def has_permission(self, request, view):
-        user = getattr(request, "user", None)
-        if not user or not user.is_authenticated:
-            return False
+        print(">>> Permission tekshirildi:", request.user, request.user.is_authenticated)
+        print(">>> is_teacher:", getattr(request.user, "is_teacher", None))
+        return bool(
+            request.user
+            and request.user.is_authenticated
+            and request.user.is_teacher 
+        )
 
-        # user modelida is_teacher maydoni bo‘lishi kerak
-        if getattr(user, "is_teacher", False):
-            if user.is_active:
-                return True
-            self.message = "Avval parolni o‘zgartiring!"
-            return False
-        return False
-
-
-# ============================
-# 🔹 Student Permission
-# ============================
-class IsStudentPermission(BasePermission):
-    message = "Siz student emassiz :)"
-
+class AdminPermission(BasePermission):
+    """
+    Faqat is_staff=True bo‘lgan foydalanuvchilarga ruxsat beradi
+    """
     def has_permission(self, request, view):
-        if getattr(request.user, "is_student", False):
-            if request.user.is_active:
-                return True
-            else:
-                self.message = "Avval passwordni o‘zgartiring!"
-                return False
-        return False
+        print(">>> Permission tekshirildi:", request.user, request.user.is_authenticated)
+        print(">>> is_staff:", getattr(request.user, "is_staff", None))
+        return bool(
+            request.user
+            and request.user.is_authenticated
+            and request.user.is_staff 
+        )

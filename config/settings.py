@@ -65,7 +65,7 @@ EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = "mansur.sobirov2007@gmail.com"  # OZ EMAILGIZ
-EMAIL_HOST_PASSWORD = "fhrm zyhp dqfj mfwd"
+EMAIL_HOST_PASSWORD = "kmhy smiw kuzm agws"
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 
 
@@ -208,6 +208,10 @@ AUTH_USER_MODEL = 'app.User'
 
 
 STATIC_URL = 'static/'
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

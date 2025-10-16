@@ -1,74 +1,45 @@
 from rest_framework import serializers
-from ..models import User, Student,  Parents
+from ..models import *
 
-
-
-# ---------------------------
-# User Serializer (Student uchun yangi user yaratish)
-# ---------------------------
 class AddUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields ="__all__"
-        extra_kwargs = {
-            "password": {"write_only": True}
-        }
-        ref_name = "StudentAddUserSerializer"
+        fields = [ "email", "password"]
+        ref_name = "StudentUserSerializer"
 
     def create(self, validated_data):
-        # foydalanuvchi yaratish
-        user = User.objects.create_user(**validated_data)
-        return user
+        return User.objects.create_user(**validated_data)
 
-
-# ---------------------------
-# Student Serializer
-# ---------------------------
 class StudentSerializer(serializers.ModelSerializer):
+    user = AddUserSerializer()
+
     class Meta:
         model = Student
-        fields = "__all__"
+        fields = ("id", "username",  "age", "email", "descriptions", "group","user")
         read_only_fields = ["user"]
 
     def create(self, validated_data):
         request = self.context.get("request")
-        user = request.user
-
-        # Student flaglarini yangilash
-        user.is_active = True
-        user.is_student = True
-        user.save()
-
-        course_data = validated_data.pop("course", [])
-        student = Student.objects.create(user=user, **validated_data)
-        student.course.set(course_data)
+        user = request.user  # avtomatik foydalanuvchini olamiz
+        course_db=validated_data.pop('course')
+        user['is_active']=True
+        user['is_student']=True
+        user=User.objects.create_user(**user)
+        student=Student.objects.create(user=user,**validated_data)
+        student.course.set(course_db)
         return student
 
+class AddUserSerializer(serializers.ModelSerializer):
+    is_admin = serializers.BooleanField(default=False)
+    is_active = serializers.BooleanField(default=True)
+    is_student = serializers.BooleanField(default=False)
+    is_teacher = serializers.BooleanField(default=False)
 
-# ---------------------------
-# Student + User qo‘shish uchun Nested Serializer
-# ---------------------------
+    class Meta:
+        model = User
+        fields = ["id", "username", "is_admin", "is_active", "is_student", "is_teacher"]
+
 class StudentPostSerializer(serializers.Serializer):
-    user = AddUserSerializer()
-    student = StudentSerializer()
-
-    def create(self, validated_data):
-        user_data = validated_data.pop("user")
-        student_data = validated_data.pop("student")
-
-        # yangi user yaratish
-        user = User.objects.create_user(**user_data)
-
-        # student yaratish
-        course_data = student_data.pop("course", [])
-        student = Student.objects.create(user=user, **student_data)
-        student.course.set(course_data)
-
-        return student
-
-
-
-class ParentsSerializer(serializers.Serializer):
     user = AddUserSerializer()
     student = StudentSerializer()
 
@@ -77,16 +48,8 @@ class ParentsSerializer(serializers.ModelSerializer):
         model = Parents
         fields = "__all__"
 
-# ---------------------------
-# Change Password Serializer
-# ---------------------------
+
 class ChangePasswordSerializer(serializers.Serializer):
     email = serializers.EmailField()
-    old_password = serializers.CharField(write_only=True)
     new_password = serializers.CharField(write_only=True)
-    confirm_password = serializers.CharField(write_only=True)
-
-    def validate(self, attrs):
-        if attrs.get("new_password") != attrs.get("confirm_password"):
-            raise serializers.ValidationError("Parollar bir xil emas!")
-        return attrs
+    old_password = serializers.CharField(write_only=True)

@@ -42,11 +42,9 @@ class Table(BaseModel):
     
 class GroupStudent(BaseModel):
     title = models.CharField(max_length=150 , unique=True)
-    course = models.ForeignKey(Course, on_delete=models.RESTRICT , related_name='course_teacher')
-    teacher = models.ManyToManyField(Teacher,  related_name='get_teacher')
-    table = models.ForeignKey(Table , on_delete=models.CASCADE )
-    created = models.DateField(auto_now_add=True)
-    updated = models.DateField(auto_now=True)
+    course = models.ForeignKey('Course', on_delete=models.RESTRICT , related_name='course_teacher')
+    teacher = models.ManyToManyField('Teacher',  related_name='get_teacher')
+    table = models.ForeignKey(Table , on_delete=models.CASCADE )    
     start_date = models.DateField()
     end_date = models.DateField()
     descriptions = models.CharField(max_length=500 , blank=True, null=True)
